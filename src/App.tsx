@@ -12,6 +12,7 @@ import UnoGame from "./games/UnoGame";
 import PlusMinusGame from "./games/PlusMinusGame";
 import ThreeTwoFiveGame from "./games/ThreeTwoFiveGame";
 import CallBreakGame from "./games/CallBreakGame";
+import OnlinePlay from "./components/OnlinePlay";
 
 type Category = "All games" | "Board games" | "Card games" | "Quick games";
 type GameId = "ludo" | "snakes-ladders" | "uno" | "plus-minus" | "three-two-five" | "call-break" | "tic-tac-toe" | "snake";
@@ -89,6 +90,8 @@ function App() {
   const [category, setCategory] = useState<Category>("All games");
   const [query, setQuery] = useState("");
   const [activeGame, setActiveGame] = useState<GameId | null>(null)
+  const [incomingRoom] = useState(() => typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("room") || "" : "");
+  const [showOnlineLobby, setShowOnlineLobby] = useState(Boolean(incomingRoom));
   const [toast, setToast] = useState("");
   const [mobileMenu, setMobileMenu] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
@@ -154,7 +157,7 @@ function App() {
         <div className="sidebar-label">MENU</div>
         <nav className="side-nav">
           <button className={`side-link ${hubView === "discover" ? "active" : ""}`} onClick={() => { setHubView("discover"); setCategory("All games"); setMobileMenu(false); }}><Home size={18} /><span>Discover</span><i /></button>
-          <button className="side-link" onClick={() => setToast("Online rooms are coming in the multiplayer phase.")}><Users size={18} /><span>Play with friends</span><span className="nav-soon">SOON</span></button>
+          <button className="side-link" onClick={() => { setShowOnlineLobby(true); setMobileMenu(false); }}><Users size={18} /><span>Play with friends</span><span className="nav-soon">ONLINE</span></button>
           <button className="side-link" onClick={() => setToast("Tournaments are coming soon.")}><Trophy size={18} /><span>Tournaments</span></button>
         </nav>
         <div className="sidebar-divider" />
@@ -168,7 +171,7 @@ function App() {
           <div className="promo-orbit"><Crown size={19} /></div>
           <b>Your next game night starts here.</b>
           <p>Bring your people. Pick a game. Make a memory.</p>
-          <button onClick={() => setToast("Friend invites will be enabled with online multiplayer.")}>Invite friends <ArrowRight size={14} /></button>
+          <button onClick={() => setShowOnlineLobby(true)}>Invite friends <ArrowRight size={14} /></button>
           <span className="promo-spark">✦</span>
         </div>
         <button className="side-link settings-link" onClick={() => { setShowSettings(true); setMobileMenu(false); }}><Settings2 size={18} /><span>Settings</span></button>
@@ -253,8 +256,8 @@ function App() {
 
           <section className="friends-banner">
             <div className="friends-icon"><Users size={22} /></div>
-            <div><span>THE MORE, THE MERRIER</span><h3>Game nights are better together.</h3><p>Private rooms, friend invites and online matches are on the way.</p></div>
-            <button onClick={() => setToast("Online multiplayer is planned for the next phase.")}>Coming soon <ArrowRight size={15} /></button>
+            <div><span>THE MORE, THE MERRIER</span><h3>Game nights are better together.</h3><p>Create a private room, share an invite code and play Tic Tac Toe live with a friend.</p></div>
+            <button onClick={() => setShowOnlineLobby(true)}>Create a room <ArrowRight size={15} /></button>
             <div className="friends-decoration">✦</div>
           </section>
           <footer className="footer"><div className="footer-brand"><Gamepad2 size={16} /> play<span>verse</span></div><span>Made for the love of play.</span><span>© 2026 PlayVerse</span></footer>
@@ -293,6 +296,8 @@ function App() {
           {activeGame === "snake" ? <SnakeGame /> : activeGame === "tic-tac-toe" ? <TicTacToeGame /> : activeGame === "ludo" ? <LudoGame /> : activeGame === "snakes-ladders" ? <SnakesLaddersGame /> : activeGame === "uno" ? <UnoGame /> : activeGame === "plus-minus" ? <PlusMinusGame /> : activeGame === "three-two-five" ? <ThreeTwoFiveGame /> : activeGame === "call-break" ? <CallBreakGame /> : null}
         </section>
       </div>}
+
+      {showOnlineLobby && <OnlinePlay playerName={profile.displayName} initialRoom={incomingRoom} onClose={() => setShowOnlineLobby(false)} />}
 
       {toast && <div className="toast"><span>✦</span>{toast}<button onClick={() => setToast("")} aria-label="Dismiss"><X size={15} /></button></div>}
     </div>
