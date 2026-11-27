@@ -144,7 +144,7 @@ function App() {
   const closeGame = () => setActiveGame(null);
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${profile.reduceMotion ? "pv-reduced-motion" : ""}`}>
       <aside className={`sidebar ${mobileMenu ? "sidebar-open" : ""}`}>
         <div className="brand-lockup">
           <div className="brand-mark"><Gamepad2 size={21} strokeWidth={2.6} /></div>
@@ -153,15 +153,15 @@ function App() {
         </div>
         <div className="sidebar-label">MENU</div>
         <nav className="side-nav">
-          <button className="side-link active"><Home size={18} /><span>Discover</span><i /></button>
+          <button className={`side-link ${hubView === "discover" ? "active" : ""}`} onClick={() => { setHubView("discover"); setCategory("All games"); }}><Home size={18} /><span>Discover</span><i /></button>
           <button className="side-link" onClick={() => setToast("Online rooms are coming in the multiplayer phase.")}><Users size={18} /><span>Play with friends</span><span className="nav-soon">SOON</span></button>
           <button className="side-link" onClick={() => setToast("Tournaments are coming soon.")}><Trophy size={18} /><span>Tournaments</span></button>
         </nav>
         <div className="sidebar-divider" />
         <div className="sidebar-label">YOUR LIBRARY</div>
         <nav className="side-nav">
-          <button className="side-link" onClick={() => setToast("Your recently played games will appear here.")}><Clock3 size={18} /><span>Recently played</span></button>
-          <button className="side-link" onClick={() => setToast("Favourite games will appear here.")}><Star size={18} /><span>Favourites</span></button>
+          <button className={`side-link ${hubView === "recent" ? "active" : ""}`} onClick={() => { setHubView("recent"); setCategory("All games"); setMobileMenu(false); }}><Clock3 size={18} /><span>Recently played</span>{profile.recent.length > 0 && <span className="library-count">{profile.recent.length}</span>}</button>
+          <button className={`side-link ${hubView === "favorites" ? "active" : ""}`} onClick={() => { setHubView("favorites"); setCategory("All games"); setMobileMenu(false); }}><Star size={18} /><span>Favourites</span>{profile.favorites.length > 0 && <span className="library-count">{profile.favorites.length}</span>}</button>
         </nav>
         <div className="sidebar-spacer" />
         <div className="sidebar-promo">
@@ -171,12 +171,12 @@ function App() {
           <button onClick={() => setToast("Friend invites will be enabled with online multiplayer.")}>Invite friends <ArrowRight size={14} /></button>
           <span className="promo-spark">✦</span>
         </div>
-        <button className="side-link settings-link" onClick={() => setToast("Settings are coming in a later release.")}><Settings2 size={18} /><span>Settings</span></button>
-        <div className="sidebar-profile">
-          <div className="profile-avatar">AY</div>
-          <div><b>Player One</b><small>Level 01 · New challenger</small></div>
+        <button className="side-link settings-link" onClick={() => { setShowSettings(true); setMobileMenu(false); }}><Settings2 size={18} /><span>Settings</span></button>
+        <button className="sidebar-profile" onClick={() => { setDraftName(profile.displayName); setShowProfile(true); setMobileMenu(false); }}>
+          <div className="profile-avatar">{playerInitials}</div>
+          <div><b>{profile.displayName}</b><small>{profile.sessions} game sessions · local profile</small></div>
           <ChevronDown size={15} />
-        </div>
+        </button>
       </aside>
 
       {mobileMenu && <button className="mobile-backdrop" onClick={() => setMobileMenu(false)} aria-label="Close navigation" />}
@@ -191,7 +191,7 @@ function App() {
               <button className="icon-button notification-button" onClick={() => setShowNotifications(!showNotifications)} aria-label="Notifications"><Bell size={18} /><i /></button>
               {showNotifications && <div className="notification-popover"><b>You're all caught up</b><p>New games and updates will show up here.</p></div>}
             </div>
-            <div className="top-avatar">AY</div>
+            <button className="top-avatar" onClick={() => { setDraftName(profile.displayName); setShowProfile(true); }} aria-label="Open player profile">{playerInitials}</button>
           </div>
         </header>
 
@@ -208,7 +208,7 @@ function App() {
                 <span className="hero-pill"><Zap size={13} fill="currentColor" /> TODAY'S PICK</span>
                 <h2>Old school fun.<br /><em>New school feel.</em></h2>
                 <p>Take a quick trip back to the golden age of mobile gaming. The classics never get old.</p>
-                <button className="hero-button" onClick={() => setActiveGame("snake")}>Play Classic Snake <ArrowRight size={16} /></button>
+                <button className="hero-button" onClick={() => launchGameById("snake")}>Play Classic Snake <ArrowRight size={16} /></button>
                 <div className="hero-meta"><span><span className="online-dot" /> READY WHEN YOU ARE</span><span className="hero-divider" /><span>NO DOWNLOAD NEEDED</span></div>
               </div>
               <div className="hero-art">
@@ -226,7 +226,7 @@ function App() {
               <div className="quest-art"><div className="quest-die">⚄</div><div className="quest-orbit orbit-a" /><div className="quest-orbit orbit-b" /><span>✦</span></div>
               <div className="quest-body"><span className="quest-tag">YOUR FIRST CHALLENGE</span><h3>Make your<br />first move.</h3><p>Jump into a game and start your PlayVerse journey.</p></div>
               <div className="quest-progress"><div><span>QUEST PROGRESS</span><b>0 / 1</b></div><div className="progress-track"><i /></div></div>
-              <button className="quest-button" onClick={() => setActiveGame("tic-tac-toe")}>Accept challenge <ArrowRight size={15} /></button>
+              <button className="quest-button" onClick={() => launchGameById("tic-tac-toe")}>{profile.sessions > 0 ? "Play another round" : "Accept challenge"} <ArrowRight size={15} /></button>
             </div>
           </section>
 
@@ -240,14 +240,14 @@ function App() {
           </section>
 
           <section className="games-section">
-            <div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> FIND YOUR NEXT FAVOURITE</div><h2>Pick your <span>playstyle.</span></h2></div><button className="view-all" onClick={() => { setCategory("All games"); setQuery(""); }}>View all games <ArrowRight size={15} /></button></div>
+            <div className="section-heading"><div><div className="eyebrow"><span className="eyebrow-line" /> {hubView === "recent" ? "YOUR PLAY HISTORY" : hubView === "favorites" ? "YOUR PERSONAL COLLECTION" : "FIND YOUR NEXT FAVOURITE"}</div><h2>{hubView === "recent" ? <>Recently <span>played.</span></> : hubView === "favorites" ? <>Your <span>favourites.</span></> : <>Pick your <span>playstyle.</span></>}</h2></div><button className="view-all" onClick={() => { setHubView("discover"); setCategory("All games"); setQuery(""); }}>View all games <ArrowRight size={15} /></button></div>
             <div className="filter-row">
               <div className="category-filters">{CATEGORIES.map((item) => <button key={item} onClick={() => setCategory(item)} className={category === item ? "filter active" : "filter"}>{item}</button>)}</div>
               <button className="sort-button" onClick={() => setToast("Games are currently sorted by hand-picked order.")}>Featured <ChevronDown size={14} /></button>
             </div>
             <div className="games-grid">
-              {filteredGames.map((game) => <GameCard key={game.id} game={game} onClick={() => launchGame(game)} />)}
-              {filteredGames.length === 0 && <div className="empty-state"><Search size={24} /><b>No games found</b><span>Try a different search or category.</span></div>}
+              {filteredGames.map((game) => <GameCard key={game.id} game={game} onClick={() => launchGame(game)} favorite={profile.favorites.includes(game.id)} onToggleFavorite={() => toggleFavorite(game.id)} />)}
+              {filteredGames.length === 0 && <div className="empty-state"><Search size={24} /><b>{hubView === "recent" ? "No recent games yet" : hubView === "favorites" ? "Your favourites list is empty" : "No games found"}</b><span>{hubView === "recent" ? "Start any game and it will appear here." : hubView === "favorites" ? "Tap the star on a game card to save it here." : "Try a different search or category."}</span>{hubView !== "discover" && <button className="view-all" onClick={() => setHubView("discover")}>Explore games <ArrowRight size={14} /></button>}</div>}
             </div>
           </section>
 
