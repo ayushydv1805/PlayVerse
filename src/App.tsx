@@ -261,6 +261,32 @@ function App() {
         </div>
       </main>
 
+      {showProfile && <div className="pv-panel-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowProfile(false); }}>
+        <section className="pv-player-panel" role="dialog" aria-modal="true" aria-labelledby="pv-profile-title">
+          <div className="pv-panel-heading"><div><span className="modal-kicker">YOUR PLAYVERSE ID</span><h2 id="pv-profile-title">Player profile</h2></div><button className="icon-button" onClick={() => setShowProfile(false)} aria-label="Close profile"><X size={18} /></button></div>
+          <div className="pv-profile-hero"><div className="pv-profile-avatar">{playerInitials}</div><div><b>{profile.displayName}</b><span>Local player · This device</span></div><span className="pv-level">LEVEL {Math.max(1, Math.floor(profile.sessions / 5) + 1).toString().padStart(2, "0")}</span></div>
+          <label className="pv-field-label" htmlFor="pv-player-name">DISPLAY NAME</label>
+          <div className="pv-name-row"><input id="pv-player-name" maxLength={22} value={draftName} onChange={(event) => setDraftName(event.target.value)} placeholder="Enter player name" /><button onClick={savePlayerName} disabled={!draftName.trim()}>Save</button></div>
+          <div className="pv-profile-stats"><div><b>{profile.sessions}</b><span>SESSIONS</span></div><div><b>{profile.played.length}/8</b><span>GAMES TRIED</span></div><div><b>{profile.favorites.length}</b><span>FAVOURITES</span></div></div>
+          <div className="pv-achievements-title">YOUR MILESTONES</div>
+          <div className="pv-achievement-list">
+            <div className={profile.sessions >= 1 ? "earned" : ""}><span>✦</span><div><b>First move</b><small>Launch your first game</small></div><strong>{profile.sessions >= 1 ? "UNLOCKED" : "LOCKED"}</strong></div>
+            <div className={profile.played.length >= 4 ? "earned" : ""}><span>◈</span><div><b>Game explorer</b><small>Try four different games</small></div><strong>{profile.played.length >= 4 ? "UNLOCKED" : profile.played.length + "/4"}</strong></div>
+            <div className={profile.played.length >= 8 ? "earned" : ""}><span>♛</span><div><b>Full collection</b><small>Try every game in the hub</small></div><strong>{profile.played.length >= 8 ? "UNLOCKED" : profile.played.length + "/8"}</strong></div>
+          </div>
+          <p className="pv-local-note">Your profile, favourites and recent games are saved in this browser. They are not synced to other devices yet.</p>
+        </section>
+      </div>}
+
+      {showSettings && <div className="pv-panel-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowSettings(false); }}>
+        <section className="pv-player-panel pv-settings-panel" role="dialog" aria-modal="true" aria-labelledby="pv-settings-title">
+          <div className="pv-panel-heading"><div><span className="modal-kicker">MAKE IT YOURS</span><h2 id="pv-settings-title">Game settings</h2></div><button className="icon-button" onClick={() => setShowSettings(false)} aria-label="Close settings"><X size={18} /></button></div>
+          <div className="pv-setting-row"><div><b>Reduce motion</b><span>Minimise decorative animations and transitions</span></div><button className={profile.reduceMotion ? "pv-switch on" : "pv-switch"} role="switch" aria-checked={profile.reduceMotion} onClick={() => setProfile((current) => ({ ...current, reduceMotion: !current.reduceMotion }))}><i /></button></div>
+          <div className="pv-setting-foot"><ShieldCheck size={17} /><span>Preferences are stored locally on this device. Game rules and match logic are unchanged.</span></div>
+          <button className="pv-done-button" onClick={() => setShowSettings(false)}>Done</button>
+        </section>
+      </div>}
+
       {activeGame && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) closeGame(); }}>
         <section className={`game-modal ${activeGame}-modal`} role="dialog" aria-modal="true" aria-label={`${activeGame} game`}>
           <div className="modal-header"><div className="modal-game-icon">{activeGame === "snake" ? "🐍" : activeGame === "ludo" ? "🎲" : activeGame === "snakes-ladders" ? "🪜" : activeGame === "uno" ? "🃏" : activeGame === "plus-minus" ? "±" : activeGame === "three-two-five" || activeGame === "call-break" ? "♠" : "✕"}</div><div><span className="modal-kicker">PLAYVERSE ARCADE</span><h2>{activeGame === "snake" ? "Classic Snake" : activeGame === "tic-tac-toe" ? "Tic Tac Toe" : activeGame === "ludo" ? "Ludo Royale" : activeGame === "snakes-ladders" ? "Snakes & Ladders" : activeGame === "uno" ? "UNO" : activeGame === "plus-minus" ? "Plus Minus 50" : activeGame === "three-two-five" ? "3–2–5" : activeGame === "call-break" ? "Call Break" : activeGame}</h2></div><button className="icon-button modal-close" onClick={closeGame} aria-label="Close game"><X size={20} /></button></div>
@@ -273,15 +299,17 @@ function App() {
   );
 }
 
-function GameCard({ game, onClick }: { game: Game; onClick: () => void }) {
+function GameCard({ game, onClick, favorite, onToggleFavorite }: { game: Game; onClick: () => void; favorite: boolean; onToggleFavorite: () => void }) {
   const Icon = game.category === "Board games" ? Dice5 : game.category === "Card games" ? Sparkles : Zap;
   return (
-    <button className={`game-card card-${game.accent}`} onClick={onClick}>
-      <div className="game-card-art"><GameArtwork id={game.id} /><span className={`game-tag ${game.status === "ready" ? "tag-ready" : ""}`}>{game.tag || (game.status === "ready" ? "PLAY NOW" : "COMING SOON")}</span>{game.status === "coming" && <span className="lock-chip"><span>✦</span> IN DEVELOPMENT</span>}</div>
-      <div className="game-card-info"><div className="game-card-icon"><Icon size={17} /></div><div className="game-card-text"><h3>{game.title}</h3><p>{game.subtitle}</p></div><span className="game-arrow"><ArrowRight size={17} /></span></div>
-      <div className="game-card-foot"><span><Users size={13} />{game.players}</span><i /><span><Clock3 size={13} />{game.time}</span></div>
-    </button>
+    <div className="game-card-wrap">
+      <button className={`game-card card-${game.accent}`} onClick={onClick}>
+        <div className="game-card-art"><GameArtwork id={game.id} /><span className={`game-tag ${game.status === "ready" ? "tag-ready" : ""}`}>{game.tag || (game.status === "ready" ? "PLAY NOW" : "COMING SOON")}</span>{game.status === "coming" && <span className="lock-chip"><span>✦</span> IN DEVELOPMENT</span>}</div>
+        <div className="game-card-info"><div className="game-card-icon"><Icon size={17} /></div><div className="game-card-text"><h3>{game.title}</h3><p>{game.subtitle}</p></div><span className="game-arrow"><ArrowRight size={17} /></span></div>
+        <div className="game-card-foot"><span><Users size={13} />{game.players}</span><i /><span><Clock3 size={13} />{game.time}</span></div>
+      </button>
+      <button type="button" className={`game-favorite ${favorite ? "is-favorite" : ""}`} onClick={(event) => { event.stopPropagation(); onToggleFavorite(); }} aria-label={favorite ? `Remove ${game.title} from favourites` : `Add ${game.title} to favourites`} title={favorite ? "Remove favourite" : "Add to favourites"}><Star size={15} fill={favorite ? "currentColor" : "none"} /></button>
+    </div>
   );
 }
-
 export default App;
