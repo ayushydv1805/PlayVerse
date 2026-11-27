@@ -16,7 +16,7 @@ PlayVerse is a responsive games hub for classic board, card, and arcade games.
 - **Call Break** — four-player trick-taking against three computer opponents, 52-card deck, 13 cards per seat, spades as permanent trump, 1–13 trick calls, follow-suit play and five-round scoring.
 - **Player Hub** — editable local player name, session count, level milestones, recently played games, favourite games and a saved reduced-motion preference. Data is stored in this browser and is not cloud-synchronised.
 
-The board games and Call Break support solo play against computer opponents. Other games support local pass-and-play or solo play as their rules allow. All games currently run on one device; online rooms are not enabled yet.
+The board games and Call Break support solo play against computer opponents. Other games support local pass-and-play or solo play as their rules allow. **Online private rooms currently support Tic Tac Toe (1 host + 1 guest)**; the other games remain local until their turn/state logic is adapted for network play.
 
 ## Keyboard controls
 
@@ -49,9 +49,22 @@ npm run build
 npm run preview
 ```
 
+## Online private rooms
+
+- Open **Play with friends** in the sidebar or choose **Create a room** on the home page.
+- The host creates a private 8-character room code and shares the invite link with one friend.
+- The guest opens the invite link (or enters the code) and joins the room.
+- Tic Tac Toe runs as a synchronized 1-vs-1 match: host is X, guest is O; moves and round scores are synchronized, and either player can request a rematch.
+- Keep the host tab open while playing. Closing the room or losing the host connection ends the session; rooms are not saved or listed publicly.
+
+The game uses PeerJS for signalling and WebRTC for the direct peer connection. Match moves are exchanged directly between the two browsers; no game database is provisioned. Both players need a modern browser and internet access. Some campus, office or restrictive networks can block peer-to-peer WebRTC connections, so a room may fail to connect on those networks.
+
 ## Current limitations
 
-This is currently a frontend-only build. Games run locally on one device. The Player Hub stores a local profile, recent games, favourites and motion preference in browser storage; it is not an authenticated or cloud-synced account. Private rooms, matchmaking, chat, synchronized online game state and cross-device persistence still require a backend and realtime game services.
+- Tic Tac Toe is the first online game. Ludo, Snakes & Ladders, UNO, Plus Minus 50, 3–2–5, Call Break and Snake are still local/CPU games; they are not yet synchronized between remote devices.
+- Room codes are private invitations, not an account-based access-control system. Share them only with the intended guest.
+- There is no account sign-in, global matchmaking, chat, cloud player profile, persistent room history or cross-device stats yet.
+- The Player Hub stores the profile name, sessions, recent games, favourites and motion preference in this browser only.
 
 ## Deployment
 
@@ -64,12 +77,11 @@ Vercel and Render are connected to this GitHub repository and automatically depl
 
 ## Next phases
 
-1. Add authentication, cloud-synced player profiles, private rooms, invitations and realtime multiplayer.
-2. Add reconnect handling, online rankings, verified match history and cross-device persistence.
-3. Add richer game sound design, expanded win/capture animations and final gameplay/accessibility testing.
-
-The local Player Hub is the offline foundation for the account and social features above; it does not claim to provide online multiplayer.
+1. Add authenticated player accounts and reconnect/rejoin support for private rooms.
+2. Adapt Ludo, Snakes & Ladders and card games to authoritative synchronized multiplayer.
+3. Add matchmaking, chat, online rankings, verified match history and cloud-synced player profiles.
+4. Expand gameplay tests, accessibility checks, sound design and win/capture animations.
 
 ## Stack
 
-React, TypeScript, Vite, Lucide icons, and custom responsive CSS.
+React, TypeScript, Vite, PeerJS (WebRTC signalling/data connections), Lucide icons, and custom responsive CSS.
