@@ -502,3 +502,143 @@
   .pv-panel-backdrop{animation:none}
   .game-favorite,.sidebar-profile,.pv-switch,.pv-switch i{transition:none}
 }
+
+
+/* Phase 7 — private peer-to-peer multiplayer lobby */
+.pv-online-backdrop{
+  position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:18px;
+  background:rgba(3,7,11,.84);backdrop-filter:blur(14px);animation:pv-online-in .2s ease-out
+}
+.pv-online-panel{
+  width:min(1080px,100%);max-height:min(94vh,940px);overflow:auto;position:relative;
+  border:1px solid rgba(211,183,119,.38);border-radius:24px;
+  background:radial-gradient(ellipse at 12% 0%,rgba(169,135,74,.16),transparent 42%),linear-gradient(145deg,#171f20,#0b1114 72%);
+  color:#f0efe8;box-shadow:0 35px 110px #000d,inset 0 1px #ffffff12
+}
+.pv-online-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:20px 24px;border-bottom:1px solid #ffffff13}
+.pv-online-brand{display:flex;align-items:center;gap:12px}
+.pv-online-mark{width:42px;height:42px;display:grid;place-items:center;border:1px solid #d7b86d55;border-radius:13px;background:linear-gradient(145deg,#bd9b56,#56452d);color:#fff5dc;box-shadow:0 8px 22px #0006}
+.pv-online-brand>div:nth-child(2){display:grid;gap:4px}
+.pv-online-brand h2{margin:0;color:#f6f0df;font:700 21px "Space Grotesk",sans-serif}
+.pv-online-header>.icon-button{width:38px;height:38px;border:1px solid #ffffff1c;background:#ffffff08;color:#e7e1d2}
+.pv-online-home{padding:clamp(20px,4vw,40px);display:grid;grid-template-columns:minmax(240px,.78fr) minmax(360px,1.22fr);gap:clamp(24px,4vw,48px);align-items:center}
+.pv-online-intro h3{font:700 clamp(34px,4.7vw,54px)/.99 Georgia,serif;letter-spacing:-1.7px;margin:18px 0 14px;color:#f3eddf}
+.pv-online-intro h3 em{font-weight:500;color:#d8bd7b}
+.pv-online-intro p{max-width:380px;margin:0;color:#9da9a4;font-size:13px;line-height:1.8}
+.pv-online-live{display:inline-flex;align-items:center;gap:8px;color:#d8c18b;font-size:8px;font-weight:900;letter-spacing:1.4px}
+.pv-online-live i{width:7px;height:7px;border-radius:50%;background:#8bcda0;box-shadow:0 0 10px #8bcda0}
+.pv-online-options{display:grid;gap:12px}
+.pv-online-option{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:13px;padding:17px;border:1px solid #ffffff15;border-radius:16px;background:linear-gradient(145deg,#202a28,#111918);box-shadow:0 12px 30px #0003}
+.pv-option-icon{width:40px;height:40px;display:grid;place-items:center;border:1px solid #d1b36c33;border-radius:12px;background:#c8a75d15;color:#e1c784}
+.pv-online-option>div:nth-child(2){display:grid;gap:5px;min-width:0}
+.pv-online-option b{font-size:13px;color:#f1ecdf}
+.pv-online-option small{font-size:10px;color:#9aa6a0;line-height:1.5}
+.pv-online-option>button,.pv-join-action button{
+  min-height:39px;padding:0 14px;border:1px solid #e5cb8d;border-radius:9px;
+  background:linear-gradient(145deg,#ead49c,#b58d4a);color:#1a1d18;font-size:10px;font-weight:900;cursor:pointer
+}
+.pv-online-option button:disabled{opacity:.5;cursor:wait}
+.pv-online-join{grid-template-columns:42px minmax(0,1fr)}
+.pv-join-action{grid-column:2;display:flex;gap:7px;margin-top:4px}
+.pv-join-action input{width:100%;min-width:0;height:40px;padding:0 12px;border:1px solid #ffffff25;border-radius:9px;background:#090f11;color:#f6f0e1;font:800 12px "Space Grotesk";letter-spacing:2px;text-transform:uppercase;outline:none}
+.pv-join-action input:focus{border-color:#cfb16d;box-shadow:0 0 0 3px #cfb16d20}
+.pv-join-action button{min-width:74px}
+.pv-online-footnote{display:flex;align-items:flex-start;gap:9px;grid-column:1/-1;padding-top:8px;color:#8f9b95;font-size:10px;line-height:1.65}
+.pv-online-footnote svg{flex:0 0 auto;color:#c9ac70}
+.pv-online-error{margin:12px 0 0;padding:11px 13px;border:1px solid #c66b654d;border-radius:10px;background:#9e3d3515;color:#efb0a9;font-size:11px;line-height:1.55}
+.pv-online-room{padding:18px 24px 25px}
+.pv-room-topline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:17px}
+.pv-room-back{display:inline-flex;align-items:center;gap:6px;padding:8px 0;border:0;background:none;color:#aab5ae;font-size:10px;font-weight:800;cursor:pointer}
+.pv-room-back:hover{color:#e7d29a}
+.pv-connection-pill{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid #ffffff18;border-radius:20px;background:#ffffff08;color:#bdc2b9;font-size:8px;font-weight:900;letter-spacing:.8px}
+.pv-connection-pill.is-online{border-color:#7acb9855;background:#38784b20;color:#a5e0b6}
+.pv-room-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(230px,.72fr);gap:18px;align-items:start}
+.pv-match-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:2px 0 15px}
+.pv-match-heading h3{margin:7px 0 5px;color:#f3eddf;font:700 25px "Space Grotesk"}
+.pv-match-heading p{margin:0;color:#929f98;font-size:10px;line-height:1.6}
+.pv-mini-badge{display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid #d4b66d44;border-radius:8px;background:#d4b66d0c;color:#ddc381;font-size:8px;font-weight:900;letter-spacing:.8px}
+.pv-online-board-wrap{display:grid;justify-items:center;gap:12px;padding:18px;border:1px solid #d4b66d2c;border-radius:18px;background:radial-gradient(ellipse at center,#29413b 0%,#15231f 55%,#101716 100%);box-shadow:inset 0 0 0 4px #ffffff06,0 15px 35px #0005}
+.pv-online-status{color:#e4c87f;font-size:9px;font-weight:900;letter-spacing:1.6px;text-align:center}
+.pv-online-board{width:min(100%,390px);aspect-ratio:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pv-online-cell{position:relative;display:grid;place-items:center;min-width:0;aspect-ratio:1;border:1px solid #d1b16b3d;border-radius:13px;background:linear-gradient(145deg,#22342e,#14221d);color:#d6bd7f;font:800 clamp(22px,5vw,43px) "Space Grotesk";cursor:pointer;box-shadow:inset 0 1px #ffffff12,0 7px 14px #0004;transition:transform .15s,border-color .15s,background .15s}
+.pv-online-cell:not(:disabled):hover{transform:translateY(-2px);border-color:#e2c47e;background:linear-gradient(145deg,#2b453a,#192e25)}
+.pv-online-cell:disabled{cursor:default;opacity:1}
+.pv-online-cell>span{font:700 12px "DM Sans";color:#9ca99d}
+.pv-online-cell.mark-x{color:#80b8ed;text-shadow:0 0 20px #6fb4f766;background:linear-gradient(145deg,#1e3546,#17272f)}
+.pv-online-cell.mark-o{color:#e7bf72;text-shadow:0 0 20px #e7bf7266;background:linear-gradient(145deg,#403522,#2a2419)}
+.pv-online-cell.last-move{border-color:#f0d48e;box-shadow:0 0 0 2px #e4c77c24,inset 0 1px #ffffff18,0 7px 14px #0004}
+.pv-online-result{color:#f1d99b;font:700 13px "Space Grotesk";text-align:center}
+.pv-online-rematch{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:0 16px;border:1px solid #d8bd7b;border-radius:9px;background:linear-gradient(145deg,#dfc58b,#a98243);color:#171b17;font-size:10px;font-weight:900;cursor:pointer}
+.pv-online-rematch:disabled{opacity:.38;cursor:not-allowed;filter:saturate(.5)}
+.pv-online-scores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.pv-online-scores>div{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid #ffffff12;border-radius:11px;background:#ffffff06;min-width:0}
+.pv-online-scores>div>div{display:grid;gap:3px;min-width:0;flex:1}
+.pv-online-scores b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e7e5dc;font-size:10px}
+.pv-online-scores small{color:#8f9b93;font-size:7px;font-weight:900;letter-spacing:.6px}
+.pv-online-scores strong{color:#ecd18d;font:700 20px "Space Grotesk"}
+.score-mark{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center;border-radius:8px;font-weight:900}
+.score-mark.x{background:#4b88b42b;color:#8dc9f7}
+.score-mark.o{background:#ba8e442b;color:#e4c274}
+.pv-online-scores .pv-draw-score{grid-column:1/-1;justify-content:space-between}
+.pv-draw-score span{color:#9ca59d;font-size:8px;font-weight:900;letter-spacing:1px}
+.pv-draw-score b{font:700 17px "Space Grotesk";color:#d8c38e}
+.pv-room-aside{display:grid;gap:12px}
+.pv-invite-card,.pv-player-list,.pv-room-security{padding:15px;border:1px solid #ffffff15;border-radius:14px;background:linear-gradient(145deg,#202925,#121a18)}
+.pv-invite-card{display:grid;gap:10px}
+.pv-invite-card>strong{font:700 24px "Space Grotesk";letter-spacing:3px;color:#f0d895}
+.pv-invite-card>small{font-size:9px;line-height:1.55;color:#98a59c}
+.pv-invite-card button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:39px;border:1px solid #d8bd7b;border-radius:9px;background:#d0b577;color:#1d2019;font-size:9px;font-weight:900;cursor:pointer}
+.pv-invite-card button:disabled{opacity:.4;cursor:not-allowed}
+.pv-player-list{display:grid;gap:10px}
+.pv-player-list>div{display:flex;align-items:center;gap:9px;padding:9px;border:1px solid #ffffff10;border-radius:9px;background:#ffffff05}
+.pv-player-list>div>i{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#66746a}
+.pv-player-list>div>i.is-online-dot{background:#89d4a0;box-shadow:0 0 9px #89d4a0}
+.pv-player-list>div>span{display:grid;gap:3px;min-width:0;flex:1}
+.pv-player-list b{color:#e6e7dd;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv-player-list small{font-size:8px;color:#8f9d93}
+.pv-player-list>div>strong{color:#c6b67e;font-size:7px;letter-spacing:.6px}
+.pv-player-list .waiting-player{opacity:.62}
+.pv-room-security{display:flex;align-items:flex-start;gap:8px;color:#9aa69d;font-size:9px;line-height:1.6;background:#c6a7630a}
+.pv-room-security svg{flex:0 0 auto;color:#d3b879}
+.pv-connecting-state{min-height:350px;display:grid;justify-items:center;align-content:center;gap:12px;text-align:center;padding:30px}
+.pv-connecting-state>svg{color:#d4b879}
+.pv-connecting-state>b{font:700 18px "Space Grotesk";color:#ede8db}
+.pv-connecting-state>span{max-width:330px;color:#99a59e;font-size:11px;line-height:1.6}
+.pv-connecting-state>button{margin-top:8px;padding:9px 16px;border:1px solid #ffffff28;border-radius:8px;background:#ffffff09;color:#d9d7cb;font-size:10px;font-weight:800;cursor:pointer}
+.pv-online-option .spin,.pv-connection-pill .spin,.pv-connecting-state .spin{animation:pv-online-spin 1s linear infinite}
+@keyframes pv-online-spin{to{transform:rotate(360deg)}}
+@keyframes pv-online-in{from{opacity:0}to{opacity:1}}
+@media(max-width:760px){
+  .pv-online-backdrop{padding:9px;align-items:center}
+  .pv-online-panel{max-height:96vh;border-radius:19px}
+  .pv-online-home{grid-template-columns:1fr;gap:20px;padding:22px}
+  .pv-online-intro h3{font-size:38px;margin:12px 0 10px}
+  .pv-online-intro p{font-size:11px}
+  .pv-online-footnote{grid-column:auto}
+  .pv-room-grid{grid-template-columns:1fr}
+  .pv-room-aside{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pv-room-security{grid-column:1/-1}
+  .pv-online-board-wrap{padding:13px}
+  .pv-online-board{width:min(100%,350px)}
+}
+@media(max-width:480px){
+  .pv-online-header{padding:15px}
+  .pv-online-brand h2{font-size:18px}
+  .pv-online-room{padding:13px}
+  .pv-online-option{grid-template-columns:36px minmax(0,1fr);padding:13px;gap:10px}
+  .pv-option-icon{width:36px;height:36px}
+  .pv-online-option>button{grid-column:2;justify-self:start}
+  .pv-join-action{grid-column:2}
+  .pv-room-aside{grid-template-columns:1fr}
+  .pv-room-security{grid-column:auto}
+  .pv-match-heading h3{font-size:21px}
+  .pv-mini-badge{font-size:7px;padding:7px}
+  .pv-online-scores{gap:5px}
+  .pv-online-scores>div{padding:8px;gap:6px}
+  .pv-online-scores b{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+  .pv-online-backdrop{animation:none}
+  .pv-online-option,.pv-online-cell{transition:none}
+  .pv-online-option .spin,.pv-connection-pill .spin,.pv-connecting-state .spin{animation:none}
+}
