@@ -378,3 +378,19 @@
   .cb-bid-buttons { grid-template-columns:repeat(7,minmax(0,1fr)); }
   .cb-bid-buttons button { min-height:23px; }
 }
+
+/* Cinematic tabletop VFX */
+.game-modal.ludo-modal,.game-modal.snakes-ladders-modal,.game-modal.call-break-modal{background:radial-gradient(ellipse at 15% 0%,#294b46 0%,transparent 45%),radial-gradient(ellipse at 100% 100%,#463521 0%,transparent 45%),#0b1115;isolation:isolate}
+.ludo-pro-frame,.sl-pro-board-frame,.cb-felt{position:relative;overflow:hidden;box-shadow:0 22px 65px #000b,inset 0 0 35px #f5c97818}
+.ludo-pro-frame:after,.sl-pro-board-frame:after,.cb-felt:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 30%,#fff2 48%,transparent 65%);transform:translateX(-100%);animation:pv-sweep 7s infinite;z-index:3}
+@keyframes pv-sweep{0%,55%{transform:translateX(-100%)}85%,100%{transform:translateX(100%)}}
+.ludo-premium-svg{filter:drop-shadow(0 15px 18px #0009) saturate(1.15)}
+.pro-seat.turn,.sl-pro-seat.turn,.cb-score-strip>div.active{box-shadow:0 0 22px #d9b96a40,inset 0 0 12px #e9c77716;animation:pv-pulse 2s ease-in-out infinite}
+@keyframes pv-pulse{50%{filter:brightness(1.2)}}
+.pro-dice-button{background:linear-gradient(145deg,#fff9e8,#c9a962);box-shadow:0 7px 0 #735a30,0 12px 24px #0008}
+.pro-dice-button:active{transform:translateY(5px);box-shadow:0 2px 0 #735a30}
+.sl-pro-cell.snake-start{background:linear-gradient(145deg,#f6c6a0,#ad624e)}
+.sl-pro-cell.ladder-start{background:linear-gradient(145deg,#cce8ba,#7cae83)}
+.cb-card-face{box-shadow:0 5px 0 #a6a091,0 9px 16px #0008}
+.cb-hand-card.playable:hover,.cb-hand-card.selected{transform:translateY(-13px) scale(1.04)}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
