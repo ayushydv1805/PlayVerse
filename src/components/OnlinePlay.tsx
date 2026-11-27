@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Check, Copy, Link2, LoaderCircle, LockKeyhole, Radio, RefreshCw, Send, ShieldCheck, Swords, Users, Wifi, WifiOff, X } from "lucide-react";
 import Peer, { type DataConnection } from "peerjs";
 
@@ -87,7 +87,7 @@ function peerErrorMessage(type: string): string {
 }
 
 export default function OnlinePlay({ playerName, initialRoom = "", onClose }: { playerName: string; initialRoom?: string; onClose: () => void }) {
-  const [view, setView] = useState<"home" | "joining" | "room">(initialRoom ? "home" : "home");
+  const [view, setView] = useState<"home" | "joining" | "room">("home");
   const [joinCode, setJoinCode] = useState(cleanRoomCode(initialRoom));
   const [roomCode, setRoomCode] = useState("");
   const [role, setRole] = useState<Role>("host");
@@ -100,7 +100,6 @@ export default function OnlinePlay({ playerName, initialRoom = "", onClose }: { 
   const [pendingMove, setPendingMove] = useState<number | null>(null);
   const peerRef = useRef<Peer | null>(null);
   const connectionRef = useRef<DataConnection | null>(null);
-  const roleRef = useRef<Role>("host");
   const matchRef = useRef<MatchState>(match);
   const playerNameRef = useRef(playerName);
 
@@ -193,7 +192,6 @@ export default function OnlinePlay({ playerName, initialRoom = "", onClose }: { 
     setBusy(true);
     setRoomStatus("creating");
     setRole("host");
-    roleRef.current = "host";
     setOpponentName("Waiting for player");
     setMatch(initialMatch());
     const code = roomToken();
@@ -226,8 +224,8 @@ export default function OnlinePlay({ playerName, initialRoom = "", onClose }: { 
     setError("");
     setBusy(true);
     setRoomStatus("connecting");
+    setRoomCode(code);
     setRole("guest");
-    roleRef.current = "guest";
     setOpponentName("Host");
     setMatch(initialMatch());
     setView("joining");
@@ -236,7 +234,7 @@ export default function OnlinePlay({ playerName, initialRoom = "", onClose }: { 
     peer.on("open", () => {
       const connection = peer.connect(`pv-${code.toLowerCase()}`, { reliable: true, serialization: "json" });
       bindConnection(connection, "guest");
-      connection.on("open", () => setBusy(false));
+      connection.on("open", () => { setBusy(false); setView("room"); });
     });
     peer.on("error", handlePeerError);
     peer.on("disconnected", () => setError("Signalling connection lost. Check your network."));
@@ -299,13 +297,6 @@ export default function OnlinePlay({ playerName, initialRoom = "", onClose }: { 
     : roomStatus === "waiting" ? "WAITING FOR A FRIEND"
       : roomStatus === "connecting" || roomStatus === "creating" ? "CONNECTING"
         : "CONNECTION LOST";
-
-  const inviteUrl = useMemo(() => {
-    if (!roomCode) return "";
-    const url = new URL(window.location.href);
-    url.searchParams.set("room", roomCode);
-    return url.toString();
-  }, [roomCode]);
 
   return (
     <div className="pv-online-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
