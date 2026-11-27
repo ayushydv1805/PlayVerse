@@ -153,7 +153,7 @@ function App() {
         </div>
         <div className="sidebar-label">MENU</div>
         <nav className="side-nav">
-          <button className={`side-link ${hubView === "discover" ? "active" : ""}`} onClick={() => { setHubView("discover"); setCategory("All games"); }}><Home size={18} /><span>Discover</span><i /></button>
+          <button className={`side-link ${hubView === "discover" ? "active" : ""}`} onClick={() => { setHubView("discover"); setCategory("All games"); setMobileMenu(false); }}><Home size={18} /><span>Discover</span><i /></button>
           <button className="side-link" onClick={() => setToast("Online rooms are coming in the multiplayer phase.")}><Users size={18} /><span>Play with friends</span><span className="nav-soon">SOON</span></button>
           <button className="side-link" onClick={() => setToast("Tournaments are coming soon.")}><Trophy size={18} /><span>Tournaments</span></button>
         </nav>
@@ -225,7 +225,7 @@ function App() {
               <div className="daily-top"><span className="daily-icon"><Trophy size={17} /></span><span className="daily-label">DAILY QUEST</span><span className="quest-date">01 / 03</span></div>
               <div className="quest-art"><div className="quest-die">⚄</div><div className="quest-orbit orbit-a" /><div className="quest-orbit orbit-b" /><span>✦</span></div>
               <div className="quest-body"><span className="quest-tag">YOUR FIRST CHALLENGE</span><h3>Make your<br />first move.</h3><p>Jump into a game and start your PlayVerse journey.</p></div>
-              <div className="quest-progress"><div><span>QUEST PROGRESS</span><b>0 / 1</b></div><div className="progress-track"><i /></div></div>
+              <div className="quest-progress"><div><span>QUEST PROGRESS</span><b>{profile.sessions > 0 ? "1 / 1" : "0 / 1"}</b></div><div className="progress-track"><i style={{ width: profile.sessions > 0 ? "100%" : "0%" }} /></div></div>
               <button className="quest-button" onClick={() => launchGameById("tic-tac-toe")}>{profile.sessions > 0 ? "Play another round" : "Accept challenge"} <ArrowRight size={15} /></button>
             </div>
           </section>
