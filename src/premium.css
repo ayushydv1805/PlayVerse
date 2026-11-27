@@ -394,3 +394,16 @@
 .cb-card-face{box-shadow:0 5px 0 #a6a091,0 9px 16px #0008}
 .cb-hand-card.playable:hover,.cb-hand-card.selected{transform:translateY(-13px) scale(1.04)}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+/* Phase 5: broadcast arena presentation */
+.pro-seat,.sl-pro-seat,.cb-score-strip>div{backdrop-filter:blur(12px);border:1px solid #c6a66555}
+.pro-dice-button{transition:transform .15s,box-shadow .15s}
+.pro-dice-button:focus-visible,.cb-hand-card:focus-visible{outline:3px solid #f5d991;outline-offset:4px}
+.ludo-premium-svg,.sl-pro-board{max-width:100%;height:auto}
+.cb-hand-card{transition:transform .2s,filter .2s}
+.cb-hand-card.playable:hover{filter:brightness(1.1)}
+@media(max-width:600px){
+.pro-seat,.sl-pro-seat,.cb-score-strip>div{min-width:0}
+.pro-dice-button{min-height:48px;touch-action:manipulation}
+.cb-hand-card{max-width:76px}
+}
