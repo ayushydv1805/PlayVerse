@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight, Bell, Check, ChevronDown, ChevronRight, Clock3, Crown, Dice5,
   Gamepad2, Grid2X2, Home, Menu, Search, Settings2, ShieldCheck, Sparkles,
@@ -40,6 +40,40 @@ const GAMES: Game[] = [
 
 const CATEGORIES: Category[] = ["All games", "Board games", "Card games", "Quick games"];
 
+type HubView = "discover" | "recent" | "favorites";
+type PlayerProfile = {
+  displayName: string;
+  sessions: number;
+  played: GameId[];
+  recent: GameId[];
+  favorites: GameId[];
+  reduceMotion: boolean;
+};
+const PROFILE_KEY = "playverse.player-profile.v1";
+const VALID_GAME_IDS = new Set<GameId>(GAMES.map((game) => game.id));
+const DEFAULT_PROFILE: PlayerProfile = {
+  displayName: "Player One", sessions: 0, played: [], recent: [], favorites: [], reduceMotion: false,
+};
+function loadPlayerProfile(): PlayerProfile {
+  if (typeof window === "undefined") return DEFAULT_PROFILE;
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(PROFILE_KEY) || "null");
+    if (!saved || typeof saved !== "object") return DEFAULT_PROFILE;
+    const cleanIds = (value: unknown, limit = 8): GameId[] =>
+      Array.isArray(value) ? [...new Set(value.filter((id): id is GameId => typeof id === "string" && VALID_GAME_IDS.has(id as GameId)))].slice(0, limit) : [];
+    return {
+      displayName: typeof saved.displayName === "string" && saved.displayName.trim() ? saved.displayName.trim().slice(0, 22) : DEFAULT_PROFILE.displayName,
+      sessions: Number.isFinite(Number(saved.sessions)) ? Math.max(0, Math.floor(Number(saved.sessions))) : 0,
+      played: cleanIds(saved.played, GAMES.length),
+      recent: cleanIds(saved.recent, 8),
+      favorites: cleanIds(saved.favorites, GAMES.length),
+      reduceMotion: saved.reduceMotion === true,
+    };
+  } catch {
+    return DEFAULT_PROFILE;
+  }
+}
+
 function GameArtwork({ id }: { id: GameId }) {
   if (id === "ludo") return <div className="art-ludo"><div className="ludo-board"><div className="ludo-home home-red"><i /><i /><i /><i /></div><div className="ludo-home home-blue"><i /><i /><i /><i /></div><div className="ludo-home home-green"><i /><i /><i /><i /></div><div className="ludo-home home-yellow"><i /><i /><i /><i /></div><div className="ludo-centre" /></div><span className="art-dice">⚄</span></div>;
   if (id === "snakes-ladders") return <div className="art-snakes"><div className="ladder ladder-one" /><div className="ladder ladder-two" /><div className="snake-ribbon ribbon-a">〰</div><div className="snake-ribbon ribbon-b">〰</div><div className="ladder-sun">✦</div><div className="mini-steps">{Array.from({ length: 16 }, (_, i) => <i key={i} />)}</div></div>;
@@ -58,22 +92,55 @@ function App() {
   const [toast, setToast] = useState("");
   const [mobileMenu, setMobileMenu] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
+  const [profile, setProfile] = useState<PlayerProfile>(loadPlayerProfile);
+  const [hubView, setHubView] = useState<HubView>("discover");
+  const [showProfile, setShowProfile] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const [draftName, setDraftName] = useState(profile.displayName);
 
-  const filteredGames = useMemo(() => GAMES.filter((game) => {
-    const matchesCategory = category === "All games" || game.category === category;
-    const matchesQuery = `${game.title} ${game.subtitle}`.toLowerCase().includes(query.toLowerCase());
-    return matchesCategory && matchesQuery;
-  }), [category, query]);
+  useEffect(() => {
+    try { window.localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch { /* Storage may be unavailable. */ }
+  }, [profile]);
 
-  const launchGame = (game: Game) => {
-    if (game.id === "snake" || game.id === "tic-tac-toe" || game.id === "ludo" || game.id === "snakes-ladders" || game.id === "uno" || game.id === "plus-minus" || game.id === "three-two-five" || game.id === "call-break") {
-      setActiveGame(game.id);
+  const playerInitials = profile.displayName.trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase() || "").join("") || "P";
+
+  const filteredGames = useMemo(() => {
+    let source = GAMES;
+    if (hubView === "recent") source = profile.recent.map((id) => GAMES.find((game) => game.id === id)).filter((game): game is Game => Boolean(game));
+    if (hubView === "favorites") source = GAMES.filter((game) => profile.favorites.includes(game.id));
+    return source.filter((game) => {
+      const matchesCategory = category === "All games" || game.category === category;
+      const matchesQuery = (game.title + " " + game.subtitle).toLowerCase().includes(query.toLowerCase());
+      return matchesCategory && matchesQuery;
+    });
+  }, [category, query, hubView, profile.recent, profile.favorites]);
+
+  const launchGameById = (id: GameId) => {
+    const game = GAMES.find((item) => item.id === id);
+    if (!game || game.status !== "ready") {
+      setToast((game?.title || "This game") + " is coming in a future PlayVerse release.");
+      window.setTimeout(() => setToast(""), 3200);
       return;
     }
-    setToast(`${game.title} is in the next PlayVerse release. Stay tuned!`);
-    window.setTimeout(() => setToast(""), 3200);
+    setProfile((current) => ({
+      ...current,
+      sessions: current.sessions + 1,
+      played: [id, ...current.played.filter((item) => item !== id)],
+      recent: [id, ...current.recent.filter((item) => item !== id)].slice(0, 8),
+    }));
+    setActiveGame(id);
+    setMobileMenu(false);
   };
-
+  const launchGame = (game: Game) => launchGameById(game.id);
+  const toggleFavorite = (id: GameId) => setProfile((current) => ({
+    ...current,
+    favorites: current.favorites.includes(id) ? current.favorites.filter((item) => item !== id) : [id, ...current.favorites],
+  }));
+  const savePlayerName = () => {
+    const name = draftName.trim().slice(0, 22);
+    if (name) setProfile((current) => ({ ...current, displayName: name }));
+    setShowProfile(false);
+  };
   const closeGame = () => setActiveGame(null);
 
   return (
