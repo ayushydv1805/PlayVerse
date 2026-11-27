@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Check, Copy, Link2, LoaderCircle, LockKeyhole, Radio, RefreshCw, Send, ShieldCheck, Swords, Users, Wifi, WifiOff, X } from "lucide-react";
+import { ArrowLeft, Copy, Link2, LoaderCircle, LockKeyhole, RefreshCw, Send, ShieldCheck, Swords, Users, Wifi, WifiOff, X } from "lucide-react";
 import Peer, { type DataConnection } from "peerjs";
 
 type Mark = "X" | "O" | null;
