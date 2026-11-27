@@ -14,6 +14,7 @@ PlayVerse is a responsive games hub for classic board, card, and arcade games.
 - **Plus Minus 50** — local 2–6 player arithmetic card game. Aces are 1, 6 is 0, J/Q/K are 10; add while the running total is below 50 and subtract while it is above 50. Hit exactly 50 to win.
 - **3–2–5 (Teen Do Paanch)** — three-player trick-taking with a 30-card pack, rotating 5/3/2 quotas, trump selection, follow-suit rules, trick scoring and blind card pulls/returns between deals. A match rotates the dealer through three deals.
 - **Call Break** — four-player trick-taking against three computer opponents, 52-card deck, 13 cards per seat, spades as permanent trump, 1–13 trick calls, follow-suit play and five-round scoring.
+- **Player Hub** — editable local player name, session count, level milestones, recently played games, favourite games and a saved reduced-motion preference. Data is stored in this browser and is not cloud-synchronised.
 
 The board games and Call Break support solo play against computer opponents. Other games support local pass-and-play or solo play as their rules allow. All games currently run on one device; online rooms are not enabled yet.
 
@@ -50,7 +51,7 @@ npm run preview
 
 ## Current limitations
 
-This is currently a frontend-only build. Games run locally on one device; accounts, private rooms, matchmaking, chat, synchronized online game state, cloud profiles and cross-device persistence are not enabled yet. Those require a backend and realtime game services.
+This is currently a frontend-only build. Games run locally on one device. The Player Hub stores a local profile, recent games, favourites and motion preference in browser storage; it is not an authenticated or cloud-synced account. Private rooms, matchmaking, chat, synchronized online game state and cross-device persistence still require a backend and realtime game services.
 
 ## Deployment
 
@@ -63,9 +64,11 @@ Vercel and Render are connected to this GitHub repository and automatically depl
 
 ## Next phases
 
-1. Add authentication, player profiles, private rooms, invitations and realtime multiplayer.
-2. Add reconnect handling, rankings, match history and cloud persistence.
-3. Add game sounds, extra animations, accessibility polish and production game testing.
+1. Add authentication, cloud-synced player profiles, private rooms, invitations and realtime multiplayer.
+2. Add reconnect handling, online rankings, verified match history and cross-device persistence.
+3. Add richer game sound design, expanded win/capture animations and final gameplay/accessibility testing.
+
+The local Player Hub is the offline foundation for the account and social features above; it does not claim to provide online multiplayer.
 
 ## Stack
 
